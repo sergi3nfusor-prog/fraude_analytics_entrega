@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+{% endblock %}
+{% block content %}
+<div class="panel" data-api="{{ url_for('dashboard.api_'+dashboard) }}" data-opciones="{{ url_for('dashboard.filtros') }}" data-export="{{ url_for('dashboard.exportar',panel=dashboard) }}" data-estado="{{ url_for('dashboard.cambiar_estado') }}">
+<div class="cabecera"><h1>{{ titulo }}</h1>{% include "control_fondo.html" %}<a id="exportar" class="boton" href="{{ url_for('dashboard.exportar',panel=dashboard) }}">↓ Exportar CSV</a></div>
+<form id="filtersForm" class="filtros">
+{% set filtros = [('particion','Partición'),('mes','Mes'),('transaction_type','Tipo de transacción'),('device_type','Dispositivo')] %}
+{% for campo, nombre in (filtros[:1] if dashboard=='modelo' else filtros + ([('estado','Estado')] if dashboard=='alertas' else [('nivel_riesgo','Nivel de riesgo')])) %}
+<label>{{ nombre }}<select name="{{ campo }}" data-filter="{{ campo }}" aria-label="{{ nombre }}">{% if campo=='particion' %}<option value="prueba">Prueba</option>{% else %}<option value="all">Todos</option>{% endif %}</select></label>
+{% endfor %}</form>
+<p id="avisoParticion" class="aviso" role="status" hidden>Esta selección incluye el periodo de entrenamiento. El modelo ya vio esas filas y las métricas pueden ser optimistas.</p>
+{% if aviso_modelo %}<p class="aviso">{{ aviso_modelo }}</p>{% endif %}
+<p id="estadoCarga" role="status" aria-live="polite">Cargando datos…</p>
+<div id="kpiGrid" class="kpis"></div>
+{% macro graficos() %}<div class="graficos">{% for n in range(4) %}<section class="grafico"><h2></h2><div class="lienzo"><canvas id="chart-{{ n }}"></canvas></div><details><summary>Ver valores</summary><dl></dl></details></section>{% endfor %}</div>{% endmacro %}
+{% if dashboard!="alertas" %}{{ graficos() }}{% endif %}
+<section class="tabla-panel"><h2>{% block tabla_titulo %}{% endblock %}</h2>
+{% if dashboard=='alertas' %}<p>El puntaje es un indicador de orden, no una probabilidad calibrada.</p>{% endif %}
+<div class="tabla-scroll"><table id="analyticsTable" class="display"></table></div><div id="paginador"></div>
+</section>
+{% if dashboard=="alertas" %}{{ graficos() }}{% endif %}
+{% block pie_panel %}{% endblock %}
+{% if dashboard=='alertas' %}
+<dialog id="revision" aria-labelledby="tituloRevision"><form id="formRevision"><h2 id="tituloRevision">Revisar alerta</h2>
+<dl class="resumen-revision">
+<div><dt>ID de transacción</dt><dd id="idAlerta"></dd></div>
+<div><dt>Monto</dt><dd id="montoAlerta"></dd></div>
+<div><dt>Puntaje</dt><dd id="puntajeAlerta"></dd></div>
+</dl>
+<label>Estado<select name="estado">{% for v,t in [('pendiente','Pendiente'),('en_revision','En revisión'),('confirmada','Confirmada'),('descartada','Descartada')] %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select></label>
+<label>Nota<textarea name="nota" maxlength="300" rows="3"></textarea></label>
+<p id="errorRevision" role="alert"></p><button type="button" id="cerrar">Cancelar</button> <button class="boton" type="submit">Guardar cambios</button></form></dialog>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script defer src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script defer src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script defer src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script defer src="{{ url_for('static',filename='js/datatables.js') }}"></script>
+<script defer src="{{ url_for('static',filename='js/dashboard.js') }}"></script>
+{% endblock %}

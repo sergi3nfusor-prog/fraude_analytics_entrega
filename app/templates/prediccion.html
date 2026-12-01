@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Predicción{% endblock %}
+{% block content %}
+<div class="panel"><h1>Predicción y simulación</h1>
+{% set modo = 'lote' if request.endpoint=='prediccion.lote' or request.args.get('modo')=='lote' else 'individual' %}
+{% include "modos.html" %}
+{% if aviso %}<p class="aviso">{{ aviso }}</p>{% endif %}
+{% if error %}<p class="alert alert-warning" role="alert">{{ error }}</p>{% endif %}
+{% if resultado %}
+<section class="resultado" aria-live="polite"><h2>{{ "Alerta: bloquear y revisar" if resultado.alerta_fraude else "Aprobar" }}</h2>
+<p><strong id="puntaje" data-valor="{{ resultado.probabilidad_fraude }}">{{ (resultado.probabilidad_fraude * 100)|pct }}</strong> · Riesgo {{ resultado.nivel_riesgo }}</p>
+<small id="temp">{{ resultado.transaction_id }}</small></section>
+{% endif %}
+<p>El puntaje es un indicador de orden, no una probabilidad calibrada.</p>
+<div>{% if modo=="individual" %}<section class="tabla-panel"><h2>Transacción individual</h2>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="pred-campos"><label>Fecha y hora<input name="Timestamp" type="datetime-local" step="1" required value="{{ valores.get('Timestamp','') }}"></label>
+{% for campo in campos %}<label>{{ etiquetas[campo] }}
+{% if campo in categorias %}<select name="{{ campo }}" required>
+{% if valores.get(campo) and valores.get(campo) not in categorias[campo] %}<option selected>{{ valores[campo] }}</option>{% endif %}
+{% for opcion in categorias[campo] %}<option {% if opcion==valores.get(campo) %}selected{% endif %}>{{ opcion }}</option>{% endfor %}</select>
+{% else %}<input type="number" name="{{ campo }}" step="any" required value="{{ valores.get(campo,'') }}">{% endif %}
+</label>{% endfor %}</div><button class="principal" {% if not modelo_disponible %}disabled{% endif %}>Evaluar transacción</button></form></section>
+{% else %}<section class="tabla-panel"><h2>Predicción por lote</h2><p>Sube un CSV de hasta 16 MB. La descarga incluye las predicciones y las filas rechazadas con sus motivos.</p>
+<form method="post" action="{{ url_for('prediccion.lote') }}" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Archivo CSV<input type="file" accept=".csv" name="archivo" required></label>
+<button class="principal" {% if not modelo_disponible %}disabled{% endif %}>Descargar resultados</button></form></section>{% endif %}</div>
+<section class="tabla-panel"><h2>Transacciones más recientes</h2><div class="tabla-scroll"><table><thead><tr>
+{% for titulo in ['ID','Usuario','Monto','Tipo','Fallos en 7 días','Puntaje','Nivel','Recomendación'] %}<th>{{ titulo }}</th>{% endfor %}</tr></thead><tbody>
+{% for t in recientes %}<tr><td>{{ t.transaction_id }}</td><td>{{ t.user_id or '—' }}</td><td>{{ t.transaction_amount|money }}</td><td>{{ t.transaction_type }}</td>
+<td>{{ t.failed_transaction_count_7d }}</td><td>{{ (t.probabilidad_fraude * 100)|pct }}</td><td>{{ t.nivel_riesgo }}</td><td>{{ t.recomendacion }}</td></tr>
+{% else %}<tr><td colspan="8">Sin transacciones cargadas.</td></tr>{% endfor %}</tbody></table></div></section></div>
+{% endblock %}

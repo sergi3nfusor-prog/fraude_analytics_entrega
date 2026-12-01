@@ -1,0 +1,2 @@
+﻿modelo_final,escenario,umbral_f1,Accuracy,Precision,Recall,F1-Score,ROC-AUC,Average Precision,transacciones,alertas,fraudes_detectados,fraudes_reales,falsas_alertas
+Random Forest,C,0.41,0.8786766917293233,0.9996969696969698,0.6206961429915334,0.7658734764944863,0.8132343192323079,0.8091116553122006,16625,3300,3299,5315,1

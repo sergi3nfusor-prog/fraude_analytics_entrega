@@ -1,0 +1,3 @@
+Copia modelo_deteccion_fraude.joblib desde la carpeta model_files del paquete original.
+Este directorio ya incluye powerbi_resumen_modelo.csv y powerbi_comparacion_modelos.csv.
+El modelo real requiere scikit-learn 1.6.1. Mantén los CSV de transacciones fuera del proyecto.

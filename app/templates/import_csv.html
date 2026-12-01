@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Importar CSV{% endblock %}
+{% block content %}
+<section class="tarjeta"><h1>Importar CSV</h1>
+<p>El modelo se entrenó con un conjunto sintético de referencia. Los resultados sobre otros datos pueden no ser comparables.</p>
+{% if aviso_modelo %}<p class="alert alert-warning" role="alert">{{ aviso_modelo }}</p>{% endif %}
+{% if not meta %}
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="archivo">Archivo de transacciones (CSV, hasta 16 MB)</label>
+<input id="archivo" type="file" name="archivo" accept=".csv" required>
+<label><input type="checkbox" name="imputar" value="1"> Imputar vacíos con las medianas y modas de entrenamiento</label>
+<button class="principal">Ver vista previa</button>
+</form>
+{% else %}
+<h2>Vista previa de {{ meta.nombre }}</h2>
+{% set r = meta.resumen %}
+<dl class="row">{% for k in ['leidas','limpias','corregidas','rechazadas','omitidas','imputadas'] %}
+<dt class="col-8">{{ 'Leídas' if k == 'leidas' else k|capitalize }}</dt><dd class="col-4">{{ r[k] }}</dd>{% endfor %}</dl>
+{% if r.columnas_sobrantes %}<p>Columnas ignoradas: {{ r.columnas_sobrantes|join(', ') }}</p>{% endif %}
+{% if meta.motivos %}<h3>Motivos de rechazo más frecuentes</h3><ul>{% for m in meta.motivos %}<li>{{ m.regla }} ({{ m.filas_afectadas }})</li>{% endfor %}</ul>{% endif %}
+<details><summary>Avisos y bitácora de limpieza</summary><ul>{% for l in r.bitacora %}<li>{{ l.decision }} · {{ l.regla }} · {{ l.filas_afectadas }} filas</li>{% else %}<li>Sin incidencias.</li>{% endfor %}</ul></details>
+<p><a href="{{ url_for('data.rechazadas', token=token) }}">Descargar rechazadas.csv</a></p>
+{% if r.leidas and (r.rechazadas + r.imputadas) / r.leidas > 0.30 %}<p role="alert" class="alert alert-danger"><strong>Atención: más del 30 % de las filas fueron rechazadas o imputadas.</strong> Revisa la bitácora antes de cargar.</p>{% endif %}
+<form method="post" action="{{ url_for('data.resolver', token=token, accion='confirmar') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="principal" {% if not disponible or not r.leidas or r.rechazadas == r.leidas %}disabled{% endif %}>Confirmar y cargar</button></form>
+<form method="post" action="{{ url_for('data.resolver', token=token, accion='cancelar') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-secondary mt-2">Cancelar</button></form>
+{% endif %}</section>{% endblock %}

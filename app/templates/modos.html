@@ -1,0 +1,4 @@
+<div class="modos" aria-label="Modalidad de predicción">
+{% for clave, texto, enlace in [('vivo','En vivo',url_for('sim.pantalla')),('individual','Individual',url_for('prediccion.individual')),('lote','Por lote',url_for('prediccion.individual',modo='lote'))] %}
+<a href="{{ enlace }}" {% if modo==clave %}aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+</div>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block body_class %}pagina-acceso{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/acceso.css') }}">{% endblock %}
+{% block marca %}
+<div class="firma-acceso">
+  {% include "simbolo.html" %}Fraude Analytics
+</div>
+{% endblock %}
+{% block content %}
+<svg class="rutas-acceso" viewBox="0 0 1440 680" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <g fill="none" stroke-linecap="round">
+    <path class="ruta-uno" d="M-10 130C205 140 325 322 682 305S1180 174 1450 64"/>
+    <path class="ruta-dos" d="M-10 350C230 300 330 421 700 380S1190 460 1450 352"/>
+    <path class="ruta-tres" d="M-10 606C200 598 290 425 644 466S1160 630 1450 650"/>
+  </g>
+  <circle class="punto uno" r="3.8"/>
+  <g class="punto dos"><circle r="7.2" fill="#16382f" stroke="#f2b866" stroke-width="2"/><circle r="2.5"/></g>
+  <circle class="punto tres" r="3.4"/>
+</svg>
+<section class="tarjeta acceso">
+<h1>Iniciar sesión</h1>
+<p>Accede al prototipo analítico para clasificación y visualización del riesgo.</p>
+<form method="post">
+  {{ form.hidden_tag() }}
+  {{ form.username.label }}{{ form.username(autocomplete="username", autofocus=true, required=true) }}
+  {{ form.password.label }}{{ form.password(autocomplete="current-password", required=true) }}
+  <label class="recordar">{{ form.recordar() }} Recordar sesión</label>
+  <button class="principal" type="submit">Iniciar sesión</button>
+</form></section>
+{% endblock %}

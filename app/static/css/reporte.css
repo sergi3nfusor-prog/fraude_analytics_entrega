@@ -1,0 +1,32 @@
+body[data-dashboard="reporte"] { color:#1f2927;background:#f4f5f2; }
+[data-dashboard="reporte"] .cabecera {justify-content:flex-start; flex-wrap:wrap}
+#pausa-fondo {margin-left:auto}
+#pausa-fondo,[data-dashboard="reporte"] #exportar {border:1px solid #a9bbb3;background:#fcfdfb;color:#1e5f74;border-radius:.4rem;padding:.55rem .8rem;font:600 .9rem/1.4 "Segoe UI",sans-serif}
+[data-dashboard="reporte"] :is(.filtros,.grafico,.tabla-panel) {background:rgba(252,253,251,.84);border-color:#d6dfd8;box-shadow:0 5px 18px rgba(16,42,36,.06)}
+[data-dashboard="reporte"] #kpiGrid {background:rgba(16,42,36,.94);border-radius:.7rem;gap:0;padding:1.1rem 0;color:#fcfdfb}
+#kpiGrid .kpi {min-width:0}
+[data-dashboard="reporte"] .kpi {border:0;border-radius:0;background:transparent;padding:.55rem clamp(.7rem,1.5vw,1.45rem)}
+[data-dashboard="reporte"] .kpi + .kpi {border-left:1px solid #698477}
+[data-dashboard="reporte"] .kpi h2,[data-dashboard="reporte"] .kpi small {color:#dbe6dd}
+[data-dashboard="reporte"] .kpi strong {font-family:Georgia,serif}
+[data-dashboard="reporte"] .kpi.dorado strong {color:#f2b866}
+[data-dashboard="reporte"] .grafico h2,[data-dashboard="reporte"] .tabla-panel h2 {font:600 clamp(1.1rem,1.5vw,1.45rem)/1.2 Georgia,serif;color:#20352c}
+[data-dashboard="reporte"] .lienzo {height:auto;min-height:14rem;overflow-x:auto;align-content:center}
+.rep-svg {width:100%;display:block;min-width:var(--ancho-series,0)}
+.rep-svg text {font:13px "Segoe UI",sans-serif;fill:#263e34}
+.rep-leyenda {display:flex;gap:.4rem 1rem;flex-wrap:wrap;align-items:center;font-size:.8rem;color:#394c43;margin:.5rem 0}
+.rep-leyenda span {display:inline-flex;align-items:center;gap:.35rem}
+.rep-clave {width:.72rem;height:.72rem;border-radius:.15rem;display:inline-block}
+.rep-dona {display:flex;align-items:center;justify-content:space-evenly;gap:1rem;flex-wrap:wrap}
+.rep-anillo {width:9rem;height:9rem;display:grid;place-items:center;border-radius:50%}
+.rep-centro {width:70%;height:70%;border-radius:50%;background:#fafbf8;display:grid;align-content:center;text-align:center;font-size:.8rem}
+.rep-centro b {font:600 1.6rem Georgia,serif}
+.rep-dona .rep-leyenda {display:grid}
+.rep-fila {display:grid;grid-template-columns:minmax(5rem,1fr) minmax(4rem,2fr) auto;align-items:center;gap:.55rem;margin:.75rem 0;font-size:.88rem}
+.rep-pista {display:flex;height:1.45rem;background:#e5ebe6;border-radius:.22rem;overflow:hidden}
+.rep-pista i {height:100%;display:block}
+@media(max-width:720px){
+  [data-dashboard="reporte"] .cabecera h1 {width:100%}
+  #pausa-fondo {margin-left:0}
+  [data-dashboard="reporte"] .kpi:nth-child(odd) {border-left:0}
+}

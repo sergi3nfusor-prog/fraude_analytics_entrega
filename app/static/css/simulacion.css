@@ -1,0 +1,26 @@
+.modos,.sim-tools,.sim-heading,.extremos {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+.modos {margin:.8rem 0 1.25rem;border-bottom:1px solid var(--edge)}
+.modos a {padding:.55rem .95rem;text-decoration:none;color:var(--coffee);font-weight:650}
+.modos [aria-current] {border-bottom:3px solid var(--gold)}
+.sim-heading {justify-content:space-between}.sim-heading h2,.vivo h2 {margin:0}
+.vivo p,.vivo small {color:var(--muted);margin:.45rem 0 .75rem}
+.sim-heading label {display:flex;align-items:center;gap:.5rem;white-space:nowrap;margin:0}
+.sim-heading select {margin:0}
+#estado {border-radius:1rem;padding:.25rem .85rem;background:#efe5cd;color:#503722}
+.sim-tools {align-items:flex-end}.sim-tools label {margin:0;min-width:0}.sim-tools input {max-width:100%}
+.vivo button {border:1px solid #baa78d;border-radius:.4rem;padding:.53rem .8rem;background:#fffaf1;color:var(--coffee);font-weight:600}
+.vivo button.boton {color:white;background:var(--coffee)}
+.vivo button:disabled {opacity:.5;cursor:default}
+.periodo {margin:1rem 0}.vivo .kpis {grid-template-columns:repeat(3,minmax(0,1fr))}
+#linea {width:100%;min-height:10rem;align-content:center;color:var(--muted)}
+#linea svg {width:100%;display:block}#linea text {font:11px 'Segoe UI',sans-serif;fill:#334b40}
+.leyenda i {display:inline-block;width:.8em;height:.8em;background:#3a6b5c;border-radius:.15rem}
+.leyenda i:nth-child(2) {background:#b45309;margin-left:.6rem}
+.sim-bar {display:grid;align-items:center;grid-template-columns:minmax(4.2rem,1fr) minmax(2rem,2fr) auto;gap:.5rem;margin:.55rem 0;font-size:.85rem}
+.sim-bar>span:first-child {overflow-wrap:anywhere}.track {height:.7rem;display:flex;border-radius:.2rem;overflow:hidden;background:#e7eee9}
+.extremos {margin-top:1rem}.extremos span {flex:1;background:#eef1e7;padding:.5rem .75rem;font-size:.8rem}.extremos span:last-child {background:#f3e7d7}.extremos b {display:block;font-size:1.15rem}
+.sospechosa {font-weight:700;color:#85461d}
+@media(max-width:720px){.vivo .kpis{gap:.35rem}.vivo .kpi{padding:.65rem .45rem}.vivo .kpi h2{font-size:.78rem}.sim-tools label:first-child{max-width:100%}.sim-heading{align-items:flex-start}.periodo label{flex:1}}
+
+#estado[data-estado="En reproducción"],#estado[data-estado="Finalizada"] {background:#e3ecd9;color:#35482b}
+#estado[data-estado="Error"] {background:#f5d9c9;color:#783518}

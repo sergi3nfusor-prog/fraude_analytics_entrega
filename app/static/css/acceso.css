@@ -1,0 +1,106 @@
+.pagina-acceso {
+  color: #1f2927;
+  background: radial-gradient(ellipse at 48% 47%, #1b4036 0%, #102a24 65%, #0e251f 100%);
+  min-height: 100svh;
+}
+.pagina-acceso header {
+  background: transparent;
+  padding: clamp(1rem, 2vw, 2rem) clamp(1.15rem, 3.5vw, 4rem);
+}
+.firma-acceso {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  color: #f8f6ed;
+  font: 600 clamp(1.25rem, 2vw, 1.85rem)/1.1 Georgia, serif;
+  letter-spacing: .025em;
+}
+.pagina-acceso main {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  padding: clamp(1rem, 3.5vw, 3rem) 1rem;
+}
+.rutas-acceso {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.rutas-acceso path { stroke: #7cb39d; stroke-width: 1.4; opacity: .4; }
+.rutas-acceso .ruta-uno { stroke-width: 2; opacity: .62; }
+.rutas-acceso .punto {
+  fill: #aae6ce;
+  offset-rotate: 0deg;
+  animation: recorrer-ruta 24s linear infinite;
+}
+.rutas-acceso .uno {
+  offset-path: path("M-10 130C205 140 325 322 682 305S1180 174 1450 64");
+  offset-distance: 22%;
+  animation-delay: -5s;
+}
+.rutas-acceso .dos {
+  offset-path: path("M-10 350C230 300 330 421 700 380S1190 460 1450 352");
+  offset-distance: 85%;
+  animation-duration: 30s;
+  animation-delay: -26s;
+}
+.rutas-acceso .tres {
+  offset-path: path("M-10 606C200 598 290 425 644 466S1160 630 1450 650");
+  offset-distance: 30%;
+  animation-duration: 28s;
+  animation-delay: -8s;
+}
+@keyframes recorrer-ruta { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.pagina-acceso .acceso {
+  width: min(100%, 31rem);
+  max-width: none;
+  margin: 0;
+  padding: clamp(1.6rem, 3vw, 2.8rem);
+  background: #fcfdfb;
+  border: 1px solid #d2ded7;
+  border-radius: .8rem;
+  box-shadow: 0 16px 55px #06181038;
+}
+.acceso::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-bottom: 1rem;
+  background: #eeb568;
+}
+.pagina-acceso .acceso h1 { font-size: clamp(2.25rem, 4vw, 3rem); color: #1c2925; }
+.acceso p { color: #50615a; margin: .8rem 0 1.7rem; }
+.pagina-acceso .acceso input:not([type=checkbox]):not([type=hidden]) {
+  border-color: #adbbb3;
+  min-height: 3rem;
+  color: #1f2927;
+}
+.pagina-acceso .recordar { font-weight: 400; }
+.recordar input { accent-color: #1e5f74; }
+.pagina-acceso .principal { min-height: 3rem; background: #1e5f74; }
+.pagina-acceso .principal:hover { background: #174b5b; }
+.pagina-acceso :focus-visible { outline-color: #26738a; }
+.pagina-acceso main > .alert {
+  width: min(100%, 31rem);
+  margin: 0;
+  padding: .7rem 1rem;
+  border-radius: .45rem;
+  background: #fff2d5;
+  color: #342b1c;
+}
+.pagina-acceso footer { color: #bed1c6; border-color: #426054; }
+@media (max-width: 600px) {
+  .rutas-acceso .ruta-tres, .rutas-acceso .tres { display: none; }
+  .pagina-acceso footer { font-size: .77rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rutas-acceso .punto { animation: none; }
+}

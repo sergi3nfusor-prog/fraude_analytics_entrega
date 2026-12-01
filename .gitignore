@@ -1,0 +1,22 @@
+.env
+.env.postgres
+datos/
+/insumos/*
+instance/
+venv/
+.venv/
+tmp/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.joblib
+synthetic_fraud_dataset.csv
+powerbi_resultados_transacciones.csv
+/rechazadas.csv
+
+# Insumos académicos necesarios para instalación y despliegue.
+!/insumos/modelo_deteccion_fraude.joblib
+!/insumos/powerbi_comparacion_modelos.csv
+!/insumos/powerbi_resumen_modelo.csv
+!/insumos/synthetic_fraud_dataset.csv
+!/insumos/powerbi_resultados_transacciones.csv

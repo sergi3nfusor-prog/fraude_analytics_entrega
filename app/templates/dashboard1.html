@@ -1,0 +1,6 @@
+{% extends "panel.html" %}
+{% block tabla_titulo %}Resumen de transacciones{% endblock %}
+{% block extra_head %}{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/reporte.css') }}">
+<script defer src="{{ url_for('static',filename='js/reporte.js') }}"></script>
+{% endblock %}

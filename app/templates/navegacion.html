@@ -1,0 +1,18 @@
+{% macro destino(texto, ruta, dibujo, activo) %}
+<a href="{{ ruta }}" title="{{ texto }}" aria-label="{{ texto }}" {% if activo %}aria-current="page"{% endif %}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ dibujo }}"/></svg><span>{{ texto }}</span>
+</a>
+{% endmacro %}
+<nav id="nav-app" aria-label="Navegación principal">
+{{ destino('Reporte general', url_for('dashboard.reporte'), 'M4 20V11m5 9V5m5 15v-8m5 8V8', dashboard=='reporte') }}
+{{ destino('Alertas', url_for('dashboard.alertas'), 'M18 9a6 6 0 0 0-12 0c0 5-2 7-3 9h18c-1-2-3-4-3-9M10 21h4', dashboard=='alertas') }}
+{{ destino('Desempeño del modelo', url_for('dashboard.modelo'), 'm3 17 5-5 4 3 9-10m-6 0h6v6', dashboard=='modelo') }}
+<details id="grupo-pred" {% if dashboard=='prediccion' %}open{% endif %}>
+<summary title="Predicción y simulación" aria-label="Predicción y simulación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 16h8"/></svg><span>Predicción y simulación</span><i aria-hidden="true">▸</i></summary>
+<div class="sub-app">
+{% set modo = '' if dashboard!='prediccion' else 'vivo' if request.endpoint=='sim.pantalla' else 'lote' if request.endpoint=='prediccion.lote' or request.args.get('modo')=='lote' else 'individual' %}
+{% include "modos.html" %}
+</div></details>
+{% if current_user.has_role('admin') %}{{ destino('Importar CSV', url_for('data.importar'), 'M12 16V3m-6 6 6-6 6 6M4 16v5h16v-5', request.blueprint=='data') }}{% endif %}
+</nav>
+<button id="sombra-menu" type="button" aria-label="Cerrar menú" tabindex="-1" hidden></button>

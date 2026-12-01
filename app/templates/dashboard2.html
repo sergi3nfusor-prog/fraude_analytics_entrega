@@ -1,0 +1,5 @@
+{% extends "panel.html" %}
+{% block tabla_titulo %}Cola de alertas{% endblock %}
+{% block extra_head %}{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/alertas.css') }}">
+{% endblock %}

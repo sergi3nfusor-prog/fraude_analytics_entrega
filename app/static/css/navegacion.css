@@ -1,0 +1,42 @@
+body { --riel: 13.5rem; --abeto:#102a24; }
+.barra-app { position:sticky;top:0;z-index:12; display:flex;flex-wrap:nowrap;justify-content:flex-start;min-height:4rem;padding:0 1rem 0 0;background:#fcfdfb;color:#20312b;border-bottom:1px solid #dbe3dd }
+.nombre-app {display:flex;gap:.55rem;align-items:center;font:600 clamp(1.1rem,2vw,1.55rem)/1.1 Georgia,serif}
+.nombre-app svg {flex:none;width:2rem}
+.barra-app .cuenta {margin-left:auto}.barra-app .salir {border-color:#adbbb1;color:#20312b}
+#menu-app {width:var(--riel);flex:none;align-self:stretch;display:flex;align-items:center;gap:.7rem;padding:0 1rem;border:0;background:var(--abeto);color:white;font-size:1rem}
+#nav-app {position:sticky;top:4rem;align-self:flex-start;max-height:calc(100dvh - 4rem);min-height:calc(100vh - 4rem);overflow:auto;display:block;flex:0 0 var(--riel);background:var(--abeto);padding:1rem .45rem;color:#e4eee8;border:0}
+#nav-app a,#nav-app summary {display:flex;gap:.65rem;align-items:center;color:inherit;text-decoration:none;font:600 .92rem/1.35 "Segoe UI",sans-serif;padding:.8rem .65rem;border-radius:.35rem;margin:0 0 .3rem;border-left:3px solid transparent}
+#nav-app svg {width:1.15rem;height:1.15rem;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#nav-app a:hover,#nav-app summary:hover {background:#214338}
+#nav-app [aria-current] {background:#284a40;border-left-color:#f2b866;color:white}
+#nav-app details {margin:0;color:inherit}
+#nav-app summary {list-style:none}#nav-app summary::-webkit-details-marker {display:none}
+#nav-app i {margin-left:auto;font-style:normal}#nav-app details[open] i {transform:rotate(90deg)}
+#nav-app .modos {display:block;margin:.2rem 0 .65rem 1.5rem;border:0;border-left:1px solid #607e70}
+#nav-app .modos a {font-size:.85rem;margin:0;padding:.5rem .7rem}
+@media(min-width:721px){
+ body.menu-compacto {--riel:3.6rem}
+ .menu-compacto #nav-app span,.menu-compacto #nav-app i,.menu-compacto #nav-app .sub-app,.menu-compacto #menu-app b {display:none}
+}
+@media(max-width:720px){
+ .barra-app {gap:.5rem;padding-right:.45rem;min-height:4rem}
+ #menu-app {width:auto;padding:0 .65rem}
+ .barra-app .cuenta {font-size:0;gap:0}.barra-app .salir {font-size:.8rem}
+ #nav-app {position:fixed;z-index:11;left:0;bottom:0;width:min(80vw,17rem);min-height:0;visibility:hidden;transform:translateX(-100%)}
+ .menu-abierto #nav-app {visibility:visible;transform:none}
+ #sombra-menu:not([hidden]) {position:fixed;inset:4rem 0 0;z-index:10;border:0;background:#102a2466}
+}
+@media(max-width:385px){#menu-app b{display:none}.nombre-app svg{width:1.6rem}}
+
+.barra-app .nombre-app {color:#20312b;text-decoration:none}
+.barra-app .nombre-app:hover,.barra-app .nombre-app:focus-visible {color:#1e5f74}
+.respaldo .barra meter {appearance:none;border:none;background:#e3ebe6;border-radius:.3rem;height:.6rem;overflow:hidden}
+.respaldo .barra meter::-webkit-meter-bar {background:#e3ebe6;border:none;height:100%}
+.respaldo .barra meter::-webkit-meter-optimum-value {background:var(--color-serie)}
+.respaldo .barra meter::-moz-meter-bar {background:var(--color-serie)}
+@media(prefers-reduced-motion:no-preference){
+  #nav-app :is(a,summary):is(:hover,:focus-visible) svg {animation:realzar-icono .36s ease-out}
+  #nav-app a[href$="/alertas"]:is(:hover,:focus-visible) svg {animation-name:balancear-campana;transform-origin:50% 22%}
+  @keyframes realzar-icono {45% {transform:translateY(-2px) scale(1.12)}}
+  @keyframes balancear-campana {25% {transform:rotate(-14deg)} 65% {transform:rotate(10deg)}}
+}
