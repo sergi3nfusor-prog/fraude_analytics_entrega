@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Simulación en vivo{% endblock %}
 {% block content %}
-<div class="panel vivo" id="sim" data-upload="{{ url_for('sim.preparar') }}" data-score="{{ url_for('sim.evaluar') }}">
+<div class="panel vivo" id="sim" data-upload="{{ url_for('sim.preparar') }}" data-score="{{ url_for('sim.evaluar_bloque') }}">
 <h1>Predicción y simulación</h1>{% include "modos.html" %}
 <section class="grafico"><div class="sim-heading"><h2>Simulación de transacciones</h2><strong id="estado" role="status">Sin archivo</strong></div>
-<p>Reproduce un CSV en orden cronológico. Cada transacción se evalúa al llegar.</p>
-<div class="sim-tools"><label>Archivo CSV · hasta 16 MB<input id="archivo" type="file" accept=".csv"></label><label>Velocidad<select id="velocidad"><option value="1000">1×</option><option value="500">2×</option><option value="200">5×</option><option value="100">10×</option></select></label>
+<p>Reproduce un CSV en orden cronológico. El modelo evalúa las operaciones por bloques y conserva un puntaje individual por transacción.</p>
+<div class="sim-tools"><label>Archivo CSV · hasta 16 MB<input id="archivo" type="file" accept=".csv"></label><label>Velocidad<select id="velocidad"><option value="1000">1×</option><option value="500">2×</option><option value="200">5×</option><option value="100">10×</option><option value="rapida" selected>Rápida · 100 por bloque</option><option value="maxima">Máxima · 1.000 por bloque</option></select></label>
 <button id="inicio" class="boton" disabled>Iniciar</button><button id="reinicio" disabled>Reiniciar</button></div>
 <p id="info" role="status"></p><small id="avance">Reproducción · 0 s</small></section>
 <div class="sim-tools periodo"><label>Desde<input id="desde" type="date"></label><label>Hasta<input id="hasta" type="date"></label><button id="todo">Ver todo el periodo</button></div>
 <div class="kpis">{% for id,t,c in [('evaluadas','Transacciones evaluadas',''),('alertas','Posibles fraudes','dorado'),('tasa','Tasa de alertas','oliva')] %}<article class="kpi {{ c }}"><h2>{{ t }}</h2><strong id="{{ id }}">0</strong></article>{% endfor %}</div>
-<section class="grafico"><div class="sim-heading"><h2>Actividad en el tiempo</h2><label>Agrupar por <select id="unidad"><option>Hora</option><option selected>Día</option><option>Mes</option><option>Año</option></select></label></div>
+<section class="grafico"><div class="sim-heading"><h2>Actividad en el tiempo</h2><label>Vista <select id="unidad"><option selected value="Evento">En vivo · puntaje por operación</option><option>Hora</option><option>Día</option><option>Mes</option><option>Año</option></select></label></div>
 <p id="eje"></p><div id="linea"></div><small id="detalle" aria-live="polite"></small></section>
 <div class="graficos"><section class="grafico"><h2>Usuarios con más transacciones</h2><p class="leyenda"><i></i> Sin alerta <i></i> Posible fraude</p><div id="usuarios"></div></section>
 <section class="grafico"><h2>Importe medio por nivel</h2><p>Cinco niveles por quintiles del CSV · unidades monetarias</p><div id="montos"></div><div class="extremos"><span>Mínimo observado <b id="minimo">—</b></span><span>Máximo observado <b id="maximo">—</b></span></div></section></div>

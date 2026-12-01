@@ -54,3 +54,4 @@ El puntaje es un indicador de orden, no una probabilidad calibrada. Si se inform
 ## Predicción y simulación
 
 Desde el menú lateral, abre En vivo, Individual o Por lote. Para reproducir datos, elige un CSV y pulsa Iniciar. Consulta el [guion de demostración](demostracion/GUIA.md) para interpretar los gráficos, los filtros y la paginación.
+La vista En vivo muestra el puntaje de las últimas 60 operaciones en orden de llegada. Los puntos ámbar identifican alertas. Hora, Día, Mes y Año muestran conteos por intervalo. Rápida evalúa bloques de 100 y dibuja la evolución en grupos pequeños. Máxima evalúa hasta 1.000 operaciones por solicitud. La velocidad efectiva depende del servidor y la conexión.

@@ -39,6 +39,11 @@ def test_simulacion(app, cliente, ejemplo):
     respuesta = puntuar()
     assert respuesta["score"] == esperado.probabilidad_fraude
     assert respuesta == puntuar()
+    lote = cliente.post(BASE + "/eventos", headers=headers, json=eventos)
+    assert lote.status_code == 200
+    assert lote.json == [cliente.post(BASE + "/evento", headers=headers, json=e).json for e in eventos]
+    for invalido in ([], [evento]*1001, [evento, evento], [{}], [None]):
+        assert cliente.post(BASE + "/eventos", headers=headers, json=invalido).status_code == 400
     assert not cargar(df.iloc[:0]).json["filas"]
     assert cargar(df.drop(columns="Timestamp")).status_code == 400
     assert cliente.post(BASE + "/evento", json=evento).status_code == 400

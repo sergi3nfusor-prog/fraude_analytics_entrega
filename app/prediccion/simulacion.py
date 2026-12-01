@@ -50,20 +50,39 @@ def preparar():
     return jsonify(columnas=COLUMNAS, filas=filas, rechazadas=rechazadas, omitidas=omitidas)
 
 
+def puntuar(filas):
+    if not all(isinstance(fila, dict) and all(isinstance(v, str) for v in fila.values())
+               for fila in filas):
+        raise ValueError("Evento inválido.")
+    df = pd.DataFrame([{k: fila[k] for k in COLUMNAS if k in fila} for fila in filas])
+    limpio = clean_dataframe(df)
+    if not limpio.rechazadas.empty:
+        raise ValueError(limpio.rechazadas.iloc[0].motivo_rechazo)
+    if len(limpio.limpias) != len(filas):
+        raise ValueError("El bloque contiene transacciones duplicadas.")
+    resultado = limpio.limpias.join(score_dataframe(limpio.limpias))
+    return [dict(id=t.transaction_id, usuario=t.user_id, fecha=t.timestamp.isoformat(),
+                 monto=float(t.transaction_amount), tipo=t.transaction_type,
+                 score=float(t.probabilidad_fraude), alerta=bool(t.alerta_fraude))
+            for t in resultado.itertuples()]
+
+
 @sim.post("/evento")
 @login_required
 def evaluar():
-    fila = request.get_json(silent=True)
-    if not isinstance(fila, dict) or any(not isinstance(v, str) for v in fila.values()):
-        return jsonify(error="Evento inválido."), 400
     try:
-        limpio = clean_dataframe(pd.DataFrame([{k: fila[k] for k in COLUMNAS if k in fila}]))
-        if not limpio.rechazadas.empty:
-            raise ValueError(limpio.rechazadas.iloc[0].motivo_rechazo)
-        puntaje = score_dataframe(limpio.limpias).iloc[0]
+        return jsonify(puntuar([request.get_json(silent=True)])[0])
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
-    t = limpio.limpias.iloc[0]
-    return jsonify(id=t.transaction_id, usuario=t.user_id, fecha=t.timestamp.isoformat(),
-                   monto=float(t.transaction_amount), tipo=t.transaction_type,
-                   score=float(puntaje.probabilidad_fraude), alerta=bool(puntaje.alerta_fraude))
+
+
+@sim.post("/eventos")
+@login_required
+def evaluar_bloque():
+    filas = request.get_json(silent=True)
+    if not isinstance(filas, list) or not 1 <= len(filas) <= 1000:
+        return jsonify(error="Envía entre 1 y 1.000 eventos."), 400
+    try:
+        return jsonify(puntuar(filas))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400

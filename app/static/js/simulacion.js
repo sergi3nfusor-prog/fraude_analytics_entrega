@@ -72,14 +72,26 @@
   };
   async function next(gen) {
     if (gen !== generation) return;
-    const row = Object.fromEntries(columns.map((key,i)=>[key,rows[events.length][i]]));
+    const speed = speeds.value;
+    const size = speed === "maxima" ? 1000 : speed === "rapida" ? 100 : 1;
+    const batch = rows.slice(events.length,events.length+size)
+      .map(row=>Object.fromEntries(columns.map((key,i)=>[key,row[i]])));
     try {
-      const event = await api(root.dataset.score, JSON.stringify(row), true);
+      const batchEvents = await api(root.dataset.score, JSON.stringify(batch), true);
       if (gen !== generation) return;
-      events.push(event);
-      if (events.length === rows.length) { stop(); status("Finalizada"); }
-      render();
-      if (state === "En reproducción") timer = setTimeout(()=>next(gen),Number(speeds.value));
+      let offset = 0;
+      function mostrar() {
+        if (gen !== generation) return;
+        const fin = speed === "rapida" ? Math.min(offset+10,batchEvents.length) : batchEvents.length;
+        events.push(...batchEvents.slice(offset,fin));
+        offset = fin;
+        if (events.length === rows.length) { stop(); status("Finalizada"); }
+        render();
+        if (state !== "En reproducción") return;
+        if (offset < batchEvents.length) timer = setTimeout(mostrar,40);
+        else timer = setTimeout(()=>next(gen),Number(speeds.value) || 0);
+      }
+      mostrar();
     } catch (err) { if (gen === generation) fail(err); }
   }
   el("inicio").onclick = () => {
@@ -109,19 +121,24 @@
     if (unit === "Mes") return ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][Number(key.slice(5))-1];
     return key;
   }
-  function line(counts, unit) {
+  function line(counts, unit, data) {
     const target = el("linea"); target.replaceChildren(); el("detalle").textContent = "";
     const observed = [...counts.keys()];
     el("eje").textContent = "Transacciones por " + unit.toLowerCase() + " · hasta 60 intervalos recientes";
-    if (!observed.length) { target.textContent = "Sin actividad en el periodo."; return; }
+    const live = unit === "Evento";
+    const recent = live ? data.slice(-60) : [];
+    if (live) el("eje").textContent="Puntaje del modelo (%) · últimas 60 operaciones en orden de llegada";
+    if (!data.length) { target.textContent = "Sin actividad en el periodo."; return; }
     const keys = [];
-    for (let k = observed.at(-1); k >= observed[0] && keys.length < 60; k = previous(k,unit)) {
+    if (live) keys.push(...recent.map(t=>t.fecha));
+    else for (let k = observed.at(-1); k >= observed[0] && keys.length < 60; k = previous(k,unit)) {
       keys.unshift(k); if (k === observed[0]) break;
     }
-    const values = keys.map(k=>counts.get(k)||0), peak = Math.max(...values);
+    const values = live ? recent.map(t=>t.score*100) : keys.map(k=>counts.get(k)||0);
+    const peak = live ? 100 : Math.max(...values);
     const w = Math.max(270, target.clientWidth), h=188, left=46, right=w-25;
     const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
-    svg.setAttribute("viewBox","0 0 "+w+" "+h); svg.setAttribute("aria-label","Transacciones por "+unit.toLowerCase());
+    svg.setAttribute("viewBox","0 0 "+w+" "+h); svg.setAttribute("aria-label",el("eje").textContent);
     target.append(svg);
     function shape(tag, attrs, value) {
       const n=document.createElementNS(svg.namespaceURI,tag);
@@ -133,19 +150,19 @@
     const y = v => 150-128*v/peak;
     for (const v of new Set([0,Math.round(peak/2),peak])) {
       shape("line",{x1:left,x2:right,y1:y(v),y2:y(v),stroke:"#d4dfd9"});
-      shape("text",{x:left-8,y:y(v)+4,"text-anchor":"end"},fmt.format(v));
+      shape("text",{x:left-8,y:y(v)+4,"text-anchor":"end"},fmt.format(v)+(live?"%":""));
     }
     const pts=values.map((v,i)=>x(i)+","+y(v)).join(" ");
     shape("polygon",{points:x(0)+",150 "+pts+" "+x(keys.length-1)+",150",fill:"#e2eee8"});
     shape("polyline",{points:pts,fill:"none",stroke:"#3a6b5c","stroke-width":2.5});
     const step=Math.ceil(keys.length/Math.max(2,Math.floor((right-left)/65)));
     keys.forEach((k,i)=>{
-      const c=shape("circle",{cx:x(i),cy:y(values[i]),r:keys.length<20?4:2.5,fill:"#1e5f74",tabindex:"0"});
-      const label=k.replace("T"," ") + (unit==="Hora"?":00":"") + " · "+values[i]+" transacciones";
+      const c=shape("circle",{cx:x(i),cy:y(values[i]),r:keys.length<20?4:2.5,fill:live && recent[i].alerta?"#b45309":"#1e5f74",tabindex:"0"});
+      const label=live ? recent[i].id+" · "+k.replace("T"," ")+" · "+fmt.format(values[i])+" % · "+(recent[i].alerta?"Posible fraude":"Sin alerta") : k.replace("T"," ") + (unit==="Hora"?":00":"") + " · "+values[i]+" transacciones";
       c.setAttribute("aria-label",label); c.onfocus=c.onpointerenter=c.onclick=()=>el("detalle").textContent=label;
-      if(i%step===0) shape("text",{x:x(i),y:177,"text-anchor":"middle"},shortLabel(k,unit));
+      if(i%step===0) shape("text",{x:x(i),y:177,"text-anchor":"middle"},live?"#"+(data.length-recent.length+i+1):shortLabel(k,unit));
     });
-    el("detalle").textContent=keys[0].replace("T"," ")+" — "+keys.at(-1).replace("T"," ");
+    el("detalle").textContent=live?recent.at(-1).id+" · "+recent.at(-1).fecha.replace("T"," ")+" · "+fmt.format(values.at(-1))+" %":keys[0].replace("T"," ")+" — "+keys.at(-1).replace("T"," ");
   }
   function bar(target, label, segments, text, detail) {
     const row=node("div",""); row.className="sim-bar"; row.title=detail;
@@ -172,23 +189,29 @@
     el("pagina").textContent=(page+1)+" / "+pages+(snapshot && state==="En reproducción" ? " · vista fija" : "");
     el("anterior").disabled=page===0;el("siguiente").disabled=page+1>=pages;
   }
-  function selected() {
-    const from=el("desde").value,to=el("hasta").value;
-    return events.filter(t=>(!from || t.fecha.slice(0,10)>=from) && (!to || t.fecha.slice(0,10)<=to));
-  }
+  let resumen;
+  function selected() { return resumen.data; }
   function render() {
-    const data=selected(),unit=el("unidad").value,counts=new Map(),users=new Map();
-    const bands=Array.from({length:5},()=>({n:0,avg:0}));
-    let alerts=0,min=Infinity,max=-Infinity;
-    for(const t of data){
-      alerts+=Number(t.alerta); const key=bucket(t.fecha,unit); counts.set(key,(counts.get(key)||0)+1);
+    const unit=el("unidad").value,from=el("desde").value,to=el("hasta").value;
+    if (!resumen || resumen.source!==events || resumen.from!==from || resumen.to!==to || resumen.unit!==unit) {
+      resumen={source:events,from,to,unit,cursor:0,data:[],counts:new Map(),users:new Map(),
+        bands:Array.from({length:5},()=>({n:0,avg:0})),alerts:0,min:Infinity,max:-Infinity};
+    }
+    const {data,counts,users,bands}=resumen;
+    let {alerts,min,max}=resumen;
+    for(;resumen.cursor<events.length;resumen.cursor++){
+      const t=events[resumen.cursor], day=t.fecha.slice(0,10);
+      if ((from && day<from) || (to && day>to)) continue;
+      data.push(t);
+      alerts+=Number(t.alerta); if(unit!=="Evento"){const key=bucket(t.fecha,unit); counts.set(key,(counts.get(key)||0)+1);}
       if(t.usuario){const u=users.get(t.usuario)||{n:0,a:0};u.n++;u.a+=Number(t.alerta);users.set(t.usuario,u);}
       const index=cuts.findIndex(c=>t.monto<=c), b=bands[index<0?4:index];
       b.n++;b.avg+=(t.monto-b.avg)/b.n; min=Math.min(t.monto,min);max=Math.max(t.monto,max);
     }
+    Object.assign(resumen,{alerts,min,max});
     el("evaluadas").textContent=fmt.format(data.length);el("alertas").textContent=fmt.format(alerts);
     el("tasa").textContent=(data.length?fmt.format(100*alerts/data.length):"0")+" %";
-    line(counts,unit);
+    line(counts,unit,data);
     const ranking=[...users].sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0])).slice(0,10);
     const ut=el("usuarios");ut.replaceChildren();
     for(const [name,u] of ranking){
@@ -212,7 +235,7 @@
   el("todo").onclick=()=>{period();render();};
   el("unidad").onchange=render;
   el("limite").onchange=()=>{tableReset();table(selected());};
-  el("siguiente").onclick=()=>{if(!snapshot)snapshot=selected();page++;table(snapshot);};
+  el("siguiente").onclick=()=>{if(!snapshot)snapshot=selected().slice();page++;table(snapshot);};
   el("anterior").onclick=()=>{page--;if(page===0)snapshot=null;table(selected());};
   window.addEventListener("resize",render);
   render();
