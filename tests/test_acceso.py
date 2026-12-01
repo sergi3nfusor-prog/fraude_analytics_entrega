@@ -144,3 +144,16 @@ def test_clave_corta(app):
     assert resultado.exit_code != 0
     with app.app_context():
         assert db.session.scalar(select(Usuario)) is None
+
+
+def test_admin_de_arranque(app, cliente):
+    comando = ["create-admin", "--if-missing"]
+    app.config["ADMIN_PASSWORD"] = "corta"
+    runner = app.test_cli_runner()
+    assert runner.invoke(args=comando).exit_code != 0
+    app.config["ADMIN_PASSWORD"] = "clave-demo-123"
+    assert runner.invoke(args=comando).exit_code == 0
+    app.config["ADMIN_PASSWORD"] = "otra-clave-456"
+    assert runner.invoke(args=comando).exit_code == 0
+    assert entrar(cliente, "admin", "clave-demo-123").status_code == 302
+    assert cliente.get("/dashboard/reporte").status_code == 200
