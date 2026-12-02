@@ -7,8 +7,8 @@
 {% if aviso %}<p class="aviso">{{ aviso }}</p>{% endif %}
 {% if error %}<p class="alert alert-warning" role="alert">{{ error }}</p>{% endif %}
 {% if resultado %}
-<section class="resultado" aria-live="polite"><h2>{{ "Alerta: bloquear y revisar" if resultado.alerta_fraude else "Aprobar" }}</h2>
-<p><strong id="puntaje" data-valor="{{ resultado.probabilidad_fraude }}">{{ (resultado.probabilidad_fraude * 100)|pct }}</strong> · Riesgo {{ resultado.nivel_riesgo }}</p>
+<section class="resultado" aria-live="polite"><h2>{{ "Alerta del modelo — requiere revisión" if resultado.alerta_fraude else "Sin alerta del modelo" }}</h2>
+<p>Puntaje del modelo: <strong id="puntaje" data-valor="{{ resultado.probabilidad_fraude }}">{{ (resultado.probabilidad_fraude * 100)|pct }}</strong> · Banda del modelo: {{ resultado.nivel_riesgo }}</p>
 <small id="temp">{{ resultado.transaction_id }}</small></section>
 {% endif %}
 <p>El puntaje es un indicador de orden, no una probabilidad calibrada.</p>
@@ -26,8 +26,8 @@
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Archivo CSV<input type="file" accept=".csv" name="archivo" required></label>
 <button class="principal" {% if not modelo_disponible %}disabled{% endif %}>Descargar resultados</button></form></section>{% endif %}</div>
 <section class="tabla-panel"><h2>Transacciones más recientes</h2><div class="tabla-scroll"><table><thead><tr>
-{% for titulo in ['ID','Usuario','Monto','Tipo','Fallos en 7 días','Puntaje','Nivel','Recomendación'] %}<th>{{ titulo }}</th>{% endfor %}</tr></thead><tbody>
+{% for titulo in ['ID','Usuario','Monto','Tipo','Fallos en 7 días','Puntaje','Nivel','Resultado del modelo'] %}<th>{{ titulo }}</th>{% endfor %}</tr></thead><tbody>
 {% for t in recientes %}<tr><td>{{ t.transaction_id }}</td><td>{{ t.user_id or '—' }}</td><td>{{ t.transaction_amount|money }}</td><td>{{ t.transaction_type }}</td>
-<td>{{ t.failed_transaction_count_7d }}</td><td>{{ (t.probabilidad_fraude * 100)|pct }}</td><td>{{ t.nivel_riesgo }}</td><td>{{ t.recomendacion }}</td></tr>
+<td>{{ t.failed_transaction_count_7d }}</td><td>{{ (t.probabilidad_fraude * 100)|pct }}</td><td>{{ t.nivel_riesgo }}</td><td>{{ "Alerta del modelo — requiere revisión" if t.alerta_fraude else "Sin alerta del modelo" }}</td></tr>
 {% else %}<tr><td colspan="8">Sin transacciones cargadas.</td></tr>{% endfor %}</tbody></table></div></section></div>
 {% endblock %}

@@ -51,7 +51,7 @@ def test_paneles_y_revision(app, cliente, ejemplo, tmp_path):
         db.session.get(Transaccion, clave).alerta_fraude = 1
         db.session.commit()
     nueva = cliente.get("/dashboard/api/reporte?particion=nueva").json
-    assert nueva["kpis"][2]["detail"] == "Sin etiqueta" and not nueva["charts"][2]["data"]
+    assert nueva["kpis"][2]["detail"] == "Sin etiquetas de referencia" and not nueva["charts"][2]["data"]
     assert cliente.get("/dashboard/api/reporte?particion=todas").json["kpis"][0]["value"] == "3"
     assert cliente.get("/dashboard/api/reporte?mes=4").json["kpis"][0]["value"] == "0"
     datos = cliente.get("/dashboard/api/alertas").json

@@ -34,7 +34,7 @@
     const mensual=Array.isArray(g.tasas), maximo=Math.max(...g.data);
     const resalta=mensual && g.data.length>1 && maximo>0 && g.data.some(v=>v<maximo);
     const ley=leyenda();
-    clave(ley,mensual?"Alertas":"Tasa de fraude (%)",verde);
+    clave(ley,mensual?"Alertas":"Etiquetas positivas (%)",verde);
     if (resalta) clave(ley,"Mayor volumen de alertas",rojo);
     if (mensual) clave(ley,"Línea · tasa de alertas (%)",azul);
     area.append(ley);

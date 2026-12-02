@@ -91,6 +91,7 @@ def lote(archivo):
                 "w", encoding="utf-8-sig", newline="") as cuarentena:
             for i,b in enumerate(iter_clean_csv(entrada, conservar_originales=True)):
                 puntajes = score_dataframe(b.limpias, modelo=modelo)
+                puntajes["recomendacion"] = puntajes.alerta_fraude.map({1: "Alerta del modelo — requiere revisión", 0: "Sin alerta del modelo"})
                 originales = b.originales_limpias.rename(columns=nombres_originales(b.originales_limpias.columns))
                 escribir_csv(originales.join(puntajes[RESULTADOS]), salida, cabecera=i==0)
                 escribir_csv(b.rechazadas, cuarentena, cabecera=i==0)

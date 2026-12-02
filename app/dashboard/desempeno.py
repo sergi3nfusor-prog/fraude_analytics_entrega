@@ -15,9 +15,8 @@ from .kpis import entero, tarjeta
 from .queries import grafico, tabla
 
 LIMITACIONES = ("Los datos son sintéticos y la etiqueta coincide con una regla sobre dos variables "
-    "(fallos de 7 días ≥ 4 o Risk_Score > 0,85). El modelo no usa Risk_Score; sin ella, solo cerca "
-    "del 62 % del fraude deja rastro en las variables usadas, por lo que el recall máximo esperable "
-    "es cercano a 0,62. El modelo puede rendir mejor en entrenamiento que en prueba (use el selector "
+    "(fallos de 7 días ≥ 4 o Risk_Score > 0,85). En la prueba sintética de 2023, el recall observado fue 0,6207. "
+    "El escenario C conserva los fallos en 7 días y excluye Risk_Score. El modelo puede rendir mejor en entrenamiento que en prueba (use el selector "
     "de partición). Los resultados no se pueden extrapolar a entidades reales.")
 
 COMPARACION = "powerbi_comparacion_modelos.csv"

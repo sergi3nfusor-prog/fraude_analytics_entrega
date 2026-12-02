@@ -6,7 +6,7 @@ from ..models import CargaDatos, EstadoAlerta as E, Transaccion as T
 
 NIVELES = ("Bajo", "Medio", "Alto", "Muy Alto")
 ESTADOS = {"pendiente": "Pendiente", "en_revision": "En revisión",
-           "confirmada": "Confirmada", "descartada": "Descartada"}
+           "confirmada": "Alerta confirmada en revisión manual", "descartada": "Descartada"}
 ESTADO = func.coalesce(E.estado, "pendiente")
 DIMENSIONES = {"particion": T.particion, "mes": T.mes, "transaction_type": T.transaction_type,
                "device_type": T.device_type, "nivel_riesgo": T.nivel_riesgo, "estado": ESTADO}
@@ -99,7 +99,7 @@ def tasa_fallos(args):
     q = consulta("reporte", args, col, func.avg(T.fraud_label * 1.0)).where(
         T.fraud_label.is_not(None)).group_by(col).order_by(col)
     pares = [(k, round(float(v) * 100, 2)) for k, v in db.session.execute(q)]
-    titulo = "Tasa de fraude por fallos en 7 días (%)" if pares else "Tasa de fraude — sin etiqueta"
+    titulo = "Porcentaje de etiquetas positivas por fallos en 7 días" if pares else "Sin etiquetas de referencia"
     return grafico(titulo, "bar", pares)
 
 
@@ -109,7 +109,7 @@ def tabla(campos, filas):
 
 def resumen(args):
     campos = [("tipo", "Tipo"), ("dispositivo", "Dispositivo"), ("nivel", "Nivel de riesgo"),
-              ("total", "Transacciones"), ("alertas", "Alertas"), ("fraudes", "Etiquetas 1"),
+              ("total", "Transacciones"), ("alertas", "Alertas"), ("fraudes", "Etiquetas positivas"),
               ("tasa", "% de alertas")]
     dims = (T.transaction_type, T.device_type, T.nivel_riesgo)
     q = consulta("reporte", args, *dims, func.count(), func.sum(T.alerta_fraude),

@@ -19,7 +19,7 @@
 {% macro graficos() %}<div class="graficos">{% for n in range(4) %}<section class="grafico"><h2></h2><div class="lienzo"><canvas id="chart-{{ n }}"></canvas></div><details><summary>Ver valores</summary><dl></dl></details></section>{% endfor %}</div>{% endmacro %}
 {% if dashboard!="alertas" %}{{ graficos() }}{% endif %}
 <section class="tabla-panel"><h2>{% block tabla_titulo %}{% endblock %}</h2>
-{% if dashboard=='alertas' %}<p>El puntaje es un indicador de orden, no una probabilidad calibrada.</p>{% endif %}
+{% if dashboard=='alertas' %}<p>El puntaje es un indicador de orden, no una probabilidad calibrada. El estado «confirmada» registra una revisión manual de la alerta. Por sí solo no acredita fraude real.</p>{% endif %}
 <div class="tabla-scroll"><table id="analyticsTable" class="display"></table></div><div id="paginador"></div>
 </section>
 {% if dashboard=="alertas" %}{{ graficos() }}{% endif %}
@@ -31,7 +31,7 @@
 <div><dt>Monto</dt><dd id="montoAlerta"></dd></div>
 <div><dt>Puntaje</dt><dd id="puntajeAlerta"></dd></div>
 </dl>
-<label>Estado<select name="estado">{% for v,t in [('pendiente','Pendiente'),('en_revision','En revisión'),('confirmada','Confirmada'),('descartada','Descartada')] %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select></label>
+<label>Estado<select name="estado">{% for v,t in [('pendiente','Pendiente'),('en_revision','En revisión'),('confirmada','Alerta confirmada en revisión manual'),('descartada','Descartada')] %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select></label>
 <label>Nota<textarea name="nota" maxlength="300" rows="3"></textarea></label>
 <p id="errorRevision" role="alert"></p><button type="button" id="cerrar">Cancelar</button> <button class="boton" type="submit">Guardar cambios</button></form></dialog>
 {% endif %}

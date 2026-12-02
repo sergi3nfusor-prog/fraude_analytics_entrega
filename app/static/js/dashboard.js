@@ -3,7 +3,7 @@
   const estadoCarga=document.querySelector("#estadoCarga");
   const selector=document.body.dataset.dashboard;
   const nombres={prueba:"Prueba",entrenamiento:"Entrenamiento",nueva:"Nueva",todas:"Todas",
-    pendiente:"Pendiente",en_revision:"En revisión",confirmada:"Confirmada",descartada:"Descartada"};
+    pendiente:"Pendiente",en_revision:"En revisión",confirmada:"Alerta confirmada en revisión manual",descartada:"Descartada"};
   const meses=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
   const colores=selector==="alertas" ? ["#b45309","#1e5f74","#ae5438","#568272"] : ["#1e5f74","#3a6b5c","#21695b","#335e70"];
   const formato=new Intl.NumberFormat("es-BO",{maximumFractionDigits:2});

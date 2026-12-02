@@ -18,15 +18,15 @@ def reporte_kpis(cifras, umbral):
         tarjeta("Transacciones evaluadas", entero(total), "En la selección", "fa-list", "cafe"),
         tarjeta("Alertas emitidas", entero(alertas), f"{tasa} · Umbral {umbral:.2f}".replace(".", ","),
                 "fa-bell", "dorado"),
-        tarjeta("Fraudes detectados / reales", f"{entero(detectados)} / {entero(fraudes)}" if etiquetadas else "—",
-                f"Recall {recall}" if etiquetadas else "Sin etiqueta", "fa-check", "oliva"),
-        tarjeta("Falsas alertas", entero(falsas) if etiquetadas else "—",
-                "Con etiqueta conocida" if etiquetadas else "Sin etiqueta", "fa-flag", "arcilla"),
+        tarjeta("Etiquetas sintéticas detectadas / total de etiquetas positivas", f"{entero(detectados)} / {entero(fraudes)}" if etiquetadas else "—",
+                f"Recall {recall}" if etiquetadas else "Sin etiquetas de referencia", "fa-check", "oliva"),
+        tarjeta("Alertas con etiqueta negativa", entero(falsas) if etiquetadas else "—",
+                "Con etiqueta conocida" if etiquetadas else "Sin etiquetas de referencia", "fa-flag", "arcilla"),
     ]
 
 
 def alertas_kpis(estados):
-    titulos = {"pendiente":"Pendientes", "en_revision":"En revisión", "confirmada":"Confirmadas", "descartada":"Descartadas"}
+    titulos = {"pendiente":"Pendientes", "en_revision":"En revisión", "confirmada":"Alertas confirmadas en revisión manual", "descartada":"Descartadas"}
     return [tarjeta(titulos[k], entero(n), "Alertas", i, tono)
             for (k,n), i, tono in zip(estados.items(), ("fa-clock","fa-search","fa-check","fa-minus"),
                                       ("dorado","cafe","oliva","arcilla"))]

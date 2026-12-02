@@ -127,7 +127,7 @@
     el("eje").textContent = "Transacciones por " + unit.toLowerCase() + " · hasta 60 intervalos recientes";
     const live = unit === "Evento";
     const recent = live ? data.slice(-60) : [];
-    if (live) el("eje").textContent="Puntaje del modelo (%) · últimas 60 operaciones en orden de llegada";
+    if (live) el("eje").textContent="Puntaje del modelo (%) · últimas 60 operaciones en orden de llegada. El puntaje es un indicador de orden, no una probabilidad calibrada.";
     if (!data.length) { target.textContent = "Sin actividad en el periodo."; return; }
     const keys = [];
     if (live) keys.push(...recent.map(t=>t.fecha));
@@ -158,7 +158,7 @@
     const step=Math.ceil(keys.length/Math.max(2,Math.floor((right-left)/65)));
     keys.forEach((k,i)=>{
       const c=shape("circle",{cx:x(i),cy:y(values[i]),r:keys.length<20?4:2.5,fill:live && recent[i].alerta?"#b45309":"#1e5f74",tabindex:"0"});
-      const label=live ? recent[i].id+" · "+k.replace("T"," ")+" · "+fmt.format(values[i])+" % · "+(recent[i].alerta?"Posible fraude":"Sin alerta") : k.replace("T"," ") + (unit==="Hora"?":00":"") + " · "+values[i]+" transacciones";
+      const label=live ? recent[i].id+" · "+k.replace("T"," ")+" · "+fmt.format(values[i])+" % · "+(recent[i].alerta?"Alerta del modelo":"Sin alerta") : k.replace("T"," ") + (unit==="Hora"?":00":"") + " · "+values[i]+" transacciones";
       c.setAttribute("aria-label",label); c.onfocus=c.onpointerenter=c.onclick=()=>el("detalle").textContent=label;
       if(i%step===0) shape("text",{x:x(i),y:177,"text-anchor":"middle"},live?"#"+(data.length-recent.length+i+1):shortLabel(k,unit));
     });
@@ -180,7 +180,7 @@
     const body=el("filas");body.replaceChildren();
     for(let i=page*25;i<Math.min(total,(page+1)*25);i++){
       const t=source[source.length-1-i], tr=node("tr","");
-      for(const v of [t.fecha.replace("T"," "),t.id,t.usuario||"—",money(t.monto),t.tipo,fmt.format(t.score*100)+" %",t.alerta?"Posible fraude":"Sin alerta"])
+      for(const v of [t.fecha.replace("T"," "),t.id,t.usuario||"—",money(t.monto),t.tipo,fmt.format(t.score*100)+" %",t.alerta?"Alerta del modelo":"Sin alerta"])
         tr.append(node("td",v));
       if(t.alerta) tr.lastChild.className="sospechosa";
       body.append(tr);
@@ -216,7 +216,7 @@
     const ut=el("usuarios");ut.replaceChildren();
     for(const [name,u] of ranking){
       const scale=100/ranking[0][1].n;
-      bar(ut,name,[[(u.n-u.a)*scale,"#3a6b5c"],[u.a*scale,"#b45309"]],u.n,name+" · "+(u.n-u.a)+" sin alerta · "+u.a+" posibles fraudes");
+      bar(ut,name,[[(u.n-u.a)*scale,"#3a6b5c"],[u.a*scale,"#b45309"]],u.n,name+" · "+(u.n-u.a)+" sin alerta · "+u.a+" alertas del modelo");
     }
     if(!ranking.length) ut.textContent=data.length?"Sin User_ID en las transacciones visibles.":"Sin transacciones en el periodo.";
     const mt=el("montos");mt.replaceChildren();
